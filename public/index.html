@@ -262,35 +262,6 @@
         });
     }
 
-    function createSudokuHTML(puzzleGrid, solutionGrid, puzzleNum, hideSolutions) {
-        const puzzleClipboardSize = document.getElementById('puzzleClipboardSize').value;
-        const solutionClipboardSize = document.getElementById('solutionClipboardSize').value;
-        const solutionClass = hideSolutions ? 'hide-solutions' : '';
-        return `
-            <div class="puzzle-container">
-                <h2>Puzzle #${puzzleNum}</h2>
-                <div style="display: flex; align-items: flex-start;">
-                    <div>
-                        <table>${gridToHTML(puzzleGrid)}</table>
-                        <button onclick="copyGridToClipboard('${gridToDataURL(puzzleGrid, 1, puzzleClipboardSize)}', ${puzzleClipboardSize})">Copy Puzzle to Clipboard</button>
-                    </div>
-                    <div class="solution-container ${solutionClass}">
-                        <table class="solution">${gridToHTML(solutionGrid)}</table>
-                        <button class="solution-button" onclick="copyGridToClipboard('${gridToDataURL(solutionGrid, 1, solutionClipboardSize)}', ${solutionClipboardSize})">Copy Solution to Clipboard</button>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-
-    function toggleSolutions() {
-        const solutions = document.querySelectorAll('.solution-container');
-        const hideSolutions = document.getElementById('hideSolutionsCheckbox').checked;
-        solutions.forEach(solution => {
-            solution.classList.toggle('hide-solutions', hideSolutions);
-        });
-    }
-
     function isSafe(grid, row, col, num) {
         for (let x = 0; x < GRID_SIZE; x++) {
             if (grid[row][x] === num || grid[x][col] === num) {
@@ -432,17 +403,33 @@
         return randomizeGrid(grid);
     }
 
-    function gridToHTML(grid) {
-        return grid.map((row, rowIndex) => `
-            <tr>${row.map((cell, colIndex) => {
+    function appendGridTable(parent, grid, className) {
+        const table = document.createElement('table');
+        if (className) {
+            table.className = className;
+        }
+        for (let rowIndex = 0; rowIndex < GRID_SIZE; rowIndex++) {
+            const tr = document.createElement('tr');
+            for (let colIndex = 0; colIndex < GRID_SIZE; colIndex++) {
+                const td = document.createElement('td');
                 const isBoldRow = (rowIndex + 1) % SUBGRID_SIZE === 0 && rowIndex !== GRID_SIZE - 1;
                 const isBoldCol = (colIndex + 1) % SUBGRID_SIZE === 0 && colIndex !== GRID_SIZE - 1;
-                const borderStyles = [];
-                if (isBoldRow) borderStyles.push("border-bottom: 3px solid black;");
-                if (isBoldCol) borderStyles.push("border-right: 3px solid black;");
-                return `<td style="${borderStyles.join(' ')}">${cell !== EMPTY ? cell : ''}</td>`;
-            }).join('')}</tr>
-        `).join('');
+                if (isBoldRow) {
+                    td.style.borderBottom = '3px solid black';
+                }
+                if (isBoldCol) {
+                    td.style.borderRight = '3px solid black';
+                }
+                const cell = grid[rowIndex][colIndex];
+                if (cell !== EMPTY) {
+                    td.textContent = String(cell);
+                }
+                tr.appendChild(td);
+            }
+            table.appendChild(tr);
+        }
+        parent.appendChild(table);
+        return table;
     }
 
     function gridToDataURL(grid, pixelSize = 800) {
@@ -590,30 +577,46 @@
         };
     }
 
-    function createSudokuHTML(puzzleGrid, solutionGrid, puzzleNum, hideSolutions) {
-        const puzzleClipboardSize = document.getElementById('puzzleClipboardSize').value;
-        const solutionClipboardSize = document.getElementById('solutionClipboardSize').value;
-        const solutionClass = hideSolutions ? 'hide-solutions' : '';
-        
-        // Ensure puzzle size is a valid number
-        const puzzleSize = parseInt(puzzleClipboardSize) || 800;
-        const solutionSize = parseInt(solutionClipboardSize) || 400;
+    function appendSudokuPuzzle(container, puzzleGrid, solutionGrid, puzzleNum, hideSolutions) {
+        const puzzleSize = parseInt(document.getElementById('puzzleClipboardSize').value, 10) || 800;
+        const solutionSize = parseInt(document.getElementById('solutionClipboardSize').value, 10) || 400;
 
-        return `
-            <div class="puzzle-container">
-                <h2>Puzzle #${puzzleNum}</h2>
-                <div style="display: flex; align-items: flex-start;">
-                    <div>
-                        <table>${gridToHTML(puzzleGrid)}</table>
-                        <button onclick="copyGridToClipboard('${gridToDataURL(puzzleGrid, puzzleSize)}', ${puzzleSize})">Copy Puzzle to Clipboard</button>
-                    </div>
-                    <div class="solution-container ${solutionClass}">
-                        <table class="solution">${gridToHTML(solutionGrid)}</table>
-                        <button class="solution-button" onclick="copyGridToClipboard('${gridToDataURL(solutionGrid, solutionSize)}', ${solutionSize})">Copy Solution to Clipboard</button>
-                    </div>
-                </div>
-            </div>
-        `;
+        const puzzleBlock = document.createElement('div');
+        puzzleBlock.className = 'puzzle-container';
+
+        const title = document.createElement('h2');
+        title.textContent = `Puzzle #${puzzleNum}`;
+        puzzleBlock.appendChild(title);
+
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'flex-start';
+
+        const puzzleCol = document.createElement('div');
+        appendGridTable(puzzleCol, puzzleGrid);
+        const copyPuzzleBtn = document.createElement('button');
+        copyPuzzleBtn.textContent = 'Copy Puzzle to Clipboard';
+        const puzzleDataUrl = gridToDataURL(puzzleGrid, puzzleSize);
+        copyPuzzleBtn.addEventListener('click', () => copyGridToClipboard(puzzleDataUrl, puzzleSize));
+        puzzleCol.appendChild(copyPuzzleBtn);
+
+        const solutionCol = document.createElement('div');
+        solutionCol.className = 'solution-container';
+        if (hideSolutions) {
+            solutionCol.classList.add('hide-solutions');
+        }
+        appendGridTable(solutionCol, solutionGrid, 'solution');
+        const copySolutionBtn = document.createElement('button');
+        copySolutionBtn.className = 'solution-button';
+        copySolutionBtn.textContent = 'Copy Solution to Clipboard';
+        const solutionDataUrl = gridToDataURL(solutionGrid, solutionSize);
+        copySolutionBtn.addEventListener('click', () => copyGridToClipboard(solutionDataUrl, solutionSize));
+        solutionCol.appendChild(copySolutionBtn);
+
+        row.appendChild(puzzleCol);
+        row.appendChild(solutionCol);
+        puzzleBlock.appendChild(row);
+        container.appendChild(puzzleBlock);
     }
 
     function generateSudokus() {
@@ -623,12 +626,12 @@
         const numPuzzles = parseInt(document.getElementById("numPuzzles").value, 10);
         const hideSolutions = document.getElementById('hideSolutionsCheckbox').checked;
         const sudokuContainer = document.getElementById("sudokuContainer");
-        sudokuContainer.innerHTML = '';
+        sudokuContainer.replaceChildren();
 
         for (let i = 0; i < numPuzzles; i++) {
             const solutionGrid = generateFullGrid();
             const puzzleGrid = removeNumbers(solutionGrid.map(row => row.slice()), difficulty);
-            sudokuContainer.innerHTML += createSudokuHTML(puzzleGrid, solutionGrid, i + 1, hideSolutions);
+            appendSudokuPuzzle(sudokuContainer, puzzleGrid, solutionGrid, i + 1, hideSolutions);
         }
     }
 </script>

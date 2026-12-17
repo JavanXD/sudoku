@@ -3,6 +3,8 @@
 	// Script `sudoku` on account `rasok.at - Dev`. Canonical: sudoku.rasok.at.
 	// Legacy sudoku.javan.de → 301 via javan.de zone Single Redirect.
 	"name": "sudoku",
+	// Do not upload Worker source maps to Cloudflare (smaller attack surface).
+	"upload_source_maps": false,
 	"account_id": "50fb3a347b42343ea037a40ec214ba4c",
 	// Pin runtime to a fixed compatibility date (predictable Workers API surface).
 	"compatibility_date": "2026-08-30",

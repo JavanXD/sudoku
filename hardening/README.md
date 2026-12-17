@@ -9,6 +9,8 @@ Configuration that hardens **infrastructure and runtime** for the Sudoku project
 | `.github/dependabot.yml` | Automated dependency updates (npm, github-actions) |
 | `.gitignore` | Prevent committing secrets and local env files |
 | `public/.assetsignore` | Exclude non-publishable files from the assets bundle |
+| `tests/*.test.js` | Config/client/workflow posture (`npm test`) |
+| `scripts/live-smoke.sh` | Post-deploy checks against production (deploy workflow) |
 
 **Not automated from this repo** (documented as *proposed* in `SECURITY-HARDENING.md`):
 
