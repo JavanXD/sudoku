@@ -1,7 +1,7 @@
 # Deploy Sudoku to Cloudflare Workers (static assets)
-
+#
 # Canonical host: https://sudoku.rasok.at/
-# Legacy sudoku.javan.de → 301 on javan.de zone
+# Legacy sudoku.javan.de → 301 on javan.de zone (not defined in this repo).
 
 name: Deploy to Cloudflare Workers
 
@@ -10,21 +10,46 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+# Default least privilege: workflow only needs to read the repository.
+permissions:
+  contents: read
+
 concurrency:
-  group: "cf-workers-sudoku"
+  group: cf-workers-sudoku
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Job cannot escalate beyond workflow permissions.
+    permissions:
+      contents: read
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          # Do not persist GITHUB_TOKEN for later steps (reduces credential exposure).
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
           cache: npm
-      - run: npm ci
-      - run: npx wrangler deploy
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Wrangler deploy dry-run
+        run: npx wrangler deploy --dry-run
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Deploy to Cloudflare Workers
+        run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

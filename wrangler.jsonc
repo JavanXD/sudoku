@@ -4,22 +4,31 @@
 	// Legacy sudoku.javan.de → 301 via javan.de zone Single Redirect.
 	"name": "sudoku",
 	"account_id": "50fb3a347b42343ea037a40ec214ba4c",
+	// Pin runtime to a fixed compatibility date (predictable Workers API surface).
 	"compatibility_date": "2026-08-30",
+	// No public workers.dev hostname; production is custom domain only.
 	"workers_dev": false,
+	// Disable preview URL exposure (reduces accidental public previews).
 	"preview_urls": false,
+	// Custom domain route only — no alternate hosts on this Worker.
 	"routes": [
 		{
 			"pattern": "sudoku.rasok.at",
 			"custom_domain": true
 		}
 	],
+	// Static assets only: no KV/D1/R2/secrets bindings (least-privilege Worker).
 	"assets": {
 		"directory": "./public",
 		"html_handling": "auto-trailing-slash",
+		// Return real 404 for unknown paths (avoid SPA fallthrough leaking index.html).
 		"not_found_handling": "404-page"
 	},
+	// Worker logs/traces for incident response (no vars or secrets in wrangler config).
 	"observability": {
 		"enabled": true,
 		"head_sampling_rate": 1
 	}
+	// Intentionally omitted on Free plan: limits.cpu_ms (upload error 100328).
+	// Intentionally omitted: vars (use wrangler secret / CI secrets for any future secrets).
 }

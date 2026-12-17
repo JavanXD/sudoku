@@ -1,1 +1,6 @@
 **/.DS_Store
+# Never publish env or key material even if accidentally placed under public/.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
