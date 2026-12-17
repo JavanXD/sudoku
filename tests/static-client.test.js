@@ -28,7 +28,6 @@ test('repo does not reference workers.dev preview hosts', () => {
 	const skip = new Set([
 		'node_modules',
 		'package-lock.json',
-		'SECURITY-HARDENING.md',
 		'tests',
 	]);
 

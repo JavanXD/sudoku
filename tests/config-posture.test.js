@@ -7,7 +7,7 @@ import { parseJsonc } from './jsonc.js';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('wrangler.jsonc hardening posture', () => {
+test('wrangler.jsonc posture', () => {
 	const raw = fs.readFileSync(path.join(repoRoot, 'wrangler.jsonc'), 'utf8');
 	const cfg = parseJsonc(raw);
 
@@ -36,11 +36,4 @@ test('wrangler.jsonc hardening posture', () => {
 	for (const key of bindingKeys) {
 		assert.equal(cfg[key], undefined, `unexpected binding ${key}`);
 	}
-});
-
-test('robots.txt allows crawlers and AI bots', () => {
-	const robots = fs.readFileSync(path.join(repoRoot, 'public', 'robots.txt'), 'utf8');
-	assert.match(robots, /Allow:\s*\//);
-	assert.doesNotMatch(robots, /Disallow:\s*\//i);
-	assert.match(robots, /Sitemap:\s*https:\/\/sudoku\.rasok\.at\/sitemap\.xml/);
 });

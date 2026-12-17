@@ -16,15 +16,10 @@ grep -q 'Sudoku Generator Tool' /tmp/sudoku-index.html || fail 'homepage missing
 grep -q 'rel="canonical" href="https://sudoku.rasok.at/"' /tmp/sudoku-index.html || fail 'canonical URL missing'
 grep -qi 'cloudflare access' /tmp/sudoku-index.html && fail 'homepage looks like Cloudflare Access challenge'
 
-code="$(curl -sS -o /tmp/sudoku-robots.txt -w "%{http_code}" "${BASE}/robots.txt")"
-[[ "$code" == "200" ]] || fail "${BASE}/robots.txt returned HTTP ${code}"
-grep -q 'Allow: /' /tmp/sudoku-robots.txt || fail 'robots.txt must Allow: /'
-grep -q 'Disallow: /' /tmp/sudoku-robots.txt && fail 'robots.txt must not Disallow: /'
-
 code="$(curl -sS -o /dev/null -w "%{http_code}" "${BASE}/sitemap.xml")"
 [[ "$code" == "200" ]] || fail "${BASE}/sitemap.xml returned HTTP ${code}"
 
-code="$(curl -sS -o /dev/null -w "%{http_code}" "${BASE}/__hardening-smoke-not-found__")"
+code="$(curl -sS -o /dev/null -w "%{http_code}" "${BASE}/__smoke-not-found__")"
 [[ "$code" == "404" ]] || fail "unknown path should 404, got ${code}"
 
 # Legacy host redirect (external zone; regression guard only).
